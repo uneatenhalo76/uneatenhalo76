@@ -1,0 +1,971 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holiday Portals</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; scroll-behavior: smooth; }
+body {
+  font-family: "Poppins", Arial, sans-serif;
+  color: white; text-align: center; display: flex;
+  flex-direction: column; align-items: center;
+  min-height: 100vh; padding: 10px 15px 30px;
+  background-attachment: fixed; background-size: cover;
+  transition: background 0.5s ease; position: relative;
+  overflow-x: hidden;
+}
+body.geometric {
+  background-color: #0b1120;
+  background-image:
+    linear-gradient(45deg, #0f202f 25%, transparent 25%),
+    linear-gradient(-45deg, #0f202f 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1c2f47 75%),
+    linear-gradient(-45deg, transparent 75%, #1c2f47 75%);
+  background-size: 80px 80px;
+  background-position: 0 0, 0 40px, 40px -40px, -40px 0;
+  box-shadow: inset 0 0 100px rgba(0,0,0,.8);
+}
+body.festive {
+  background-color: #b90018;
+  background-image:
+    linear-gradient(0deg,
+      rgba(0,130,0,.48) 12.5%, transparent 12.5%,
+      transparent 25%, rgba(0,130,0,.48) 25%,
+      rgba(0,130,0,.48) 37.5%, transparent 37.5%,
+      transparent 50%, rgba(0,130,0,.48) 50%,
+      rgba(0,130,0,.48) 62.5%, transparent 62.5%,
+      transparent 75%, rgba(0,130,0,.48) 75%,
+      rgba(0,130,0,.48) 87.5%, transparent 87.5%),
+    linear-gradient(90deg,
+      rgba(0,130,0,.48) 12.5%, transparent 12.5%,
+      transparent 25%, rgba(0,130,0,.48) 25%,
+      rgba(0,130,0,.48) 37.5%, transparent 37.5%,
+      transparent 50%, rgba(0,130,0,.48) 50%,
+      rgba(0,130,0,.48) 62.5%, transparent 62.5%,
+      transparent 75%, rgba(0,130,0,.48) 75%,
+      rgba(0,130,0,.48) 87.5%, transparent 87.5%);
+  background-size: 60px 60px;
+}
+body.festive::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px);
+  background-size: 20px 20px; z-index: 0;
+}
+h1 {
+  margin-top: 10px; font-size: 2.5em;
+  text-shadow: 0 0 12px rgba(255,255,255,.4);
+  position: relative; z-index: 2;
+}
+#topSubtitle {
+  margin-top: 8px; margin-bottom: 15px;
+  position: relative; z-index: 2;
+}
+.theme-toggle, .effects-toggle, .reset-toggle {
+  position: fixed; background: rgba(255,255,255,.1);
+  color: #eee; border: 2px dashed rgba(255,255,255,.3);
+  border-radius: 20px; padding: 10px 14px;
+  cursor: pointer; font-size: .85em; font-weight: bold;
+  letter-spacing: .5px; transition: transform .2s ease, background .2s ease;
+  z-index: 1000;
+}
+.theme-toggle:hover, .effects-toggle:hover, .reset-toggle:hover {
+  transform: scale(1.04); color: white;
+}
+.theme-toggle { top: 15px; right: 15px; }
+.effects-toggle { top: 15px; left: 15px; }
+.reset-toggle { top: 65px; right: 15px; }
+#topLeftImage {
+  position: fixed; top: 65px; left: 15px;
+  width: 85px; height: 85px; object-fit: contain;
+  z-index: 501; border-radius: 8px;
+}
+.portal-container {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  align-items: center; gap: 25px; margin: 15px 20px 35px;
+  position: relative; z-index: 2;
+}
+.portal {
+  width: 160px; height: 160px; flex: 0 0 auto;
+  border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; padding: 12px; font-size: 1.15em;
+  cursor: pointer; transition: transform .3s ease, box-shadow .3s ease;
+  opacity: .97; position: relative; z-index: 2;
+}
+body.geometric .portal {
+  background: radial-gradient(circle at 30% 30%, rgba(0,191,255,.85), rgba(0,50,100,.95));
+  box-shadow: 0 0 35px rgba(0,191,255,.6), inset 0 0 20px rgba(255,255,255,.05);
+  color: #e0f8ff;
+}
+body.festive .portal {
+  background: radial-gradient(circle at 30% 30%, rgba(255,0,0,.95), rgba(150,0,0,.95));
+  box-shadow: 0 0 35px rgba(0,255,0,.4), inset 0 0 10px rgba(0,0,0,.45);
+  color: #fff4f4;
+}
+.portal:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(255,255,255,.35); }
+.gift-section {
+  display: none; width: min(100%, 1250px);
+  margin: 25px auto; padding: 20px; position: relative; z-index: 2;
+}
+.gift-section h2 { margin-bottom: 10px; font-size: 2em; }
+.gift-section p.subtitle {
+  font-size: 1em; margin: 5px 0 20px; color: white;
+  text-shadow: 2px 2px 2px black, -2px -2px 2px black,
+               2px -2px 2px black, -2px 2px 2px black;
+}
+body.festive .gift-section p.subtitle {
+  background: rgba(0,0,0,.45); border-radius: 8px;
+  display: table; padding: 6px 12px;
+  margin-left: auto; margin-right: auto;
+}
+.gift-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas: "a b c d" "e f g h";
+  gap: 18px; justify-items: stretch; align-items: stretch;
+}
+.gift-item {
+  background: #1c1c1c; border-radius: 10px;
+  padding: 18px 14px; width: 100%; min-width: 0;
+  overflow-wrap: anywhere; box-shadow: 0 0 10px #0077aa;
+  transition: transform .2s ease, box-shadow .2s ease;
+  position: relative;
+}
+.gift-item:hover { transform: translateY(-4px); box-shadow: 0 0 16px rgba(0,191,255,.7); }
+body.festive .gift-item { box-shadow: 0 0 10px rgba(0,255,0,.45); }
+body.festive .gift-item:hover { box-shadow: 0 0 18px rgba(255,255,255,.5); }
+
+/* NEED: independent eight-position layout */
+#need .gift-grid { grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-areas: "a b c d" "e f g h"; }
+#need .gift-need-a { grid-area: a; }
+#need .gift-need-b { grid-area: b; }
+#need .gift-need-c { grid-area: c; }
+#need .gift-need-d { grid-area: d; }
+#need .gift-need-e { grid-area: e; }
+#need .gift-need-f { grid-area: f; }
+#need .gift-need-g { grid-area: g; }
+#need .gift-need-h { grid-area: h; }
+
+/* WANT: ten-position layout */
+#want .gift-grid { grid-template-columns: repeat(5,minmax(0,1fr)); grid-template-areas: "a b g c d" "e f i j h"; }
+#want .gift-want-a { grid-area: a; }
+#want .gift-want-b { grid-area: b; }
+#want .gift-want-c { grid-area: c; }
+#want .gift-want-d { grid-area: d; }
+#want .gift-want-e { grid-area: e; }
+#want .gift-want-f { grid-area: f; }
+#want .gift-want-g { grid-area: g; }
+#want .gift-want-h { grid-area: h; }
+#want .gift-want-i { grid-area: i; }
+#want .gift-want-j { grid-area: j; }
+
+/* WEAR: six positions in two columns and three rows */
+#wear .gift-grid {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-areas: "a b" "c d" "e f";
+}
+#wear .gift-wear-a { grid-area: a; }
+#wear .gift-wear-b { grid-area: b; }
+#wear .gift-wear-c { grid-area: c; }
+#wear .gift-wear-d { grid-area: d; }
+#wear .gift-wear-e { grid-area: e; }
+#wear .gift-wear-f { grid-area: f; }
+
+/* READ: independent eight-position layout */
+#read .gift-grid { grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-areas: "a b c d" "e f g h"; }
+#read .gift-read-a { grid-area: a; }
+#read .gift-read-b { grid-area: b; }
+#read .gift-read-c { grid-area: c; }
+#read .gift-read-d { grid-area: d; }
+#read .gift-read-e { grid-area: e; }
+#read .gift-read-f { grid-area: f; }
+#read .gift-read-g { grid-area: g; }
+#read .gift-read-h { grid-area: h; }
+
+/* EXTRA: independent eight-position layout */
+#extra .gift-grid { grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-areas: "a b c d" "e f g h"; }
+#extra .gift-extra-a { grid-area: a; }
+#extra .gift-extra-b { grid-area: b; }
+#extra .gift-extra-c { grid-area: c; }
+#extra .gift-extra-d { grid-area: d; }
+#extra .gift-extra-e { grid-area: e; }
+#extra .gift-extra-f { grid-area: f; }
+#extra .gift-extra-g { grid-area: g; }
+#extra .gift-extra-h { grid-area: h; }
+
+.gift-item strong { display: block; margin-bottom: 8px; }
+.gift-item p { margin: 6px 0; }
+a { color: #00bfff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.gift-links {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 10px; margin-top: 10px;
+}
+.back-btn {
+  background: #00bfff; color: white; border: none;
+  padding: 11px 20px; border-radius: 8px; cursor: pointer;
+  font-size: 1em; margin-top: 25px; transition: background .2s ease;
+}
+.back-btn:hover { background: #0077aa; }
+body.festive .back-btn { background: #087c27; }
+body.festive .back-btn:hover { background: #07591e; }
+.fade-screen {
+  position: fixed; inset: 0; background: black; opacity: 0;
+  pointer-events: none; transition: opacity .5s ease; z-index: 999;
+}
+.fade-active { opacity: 1; pointer-events: all; }
+
+/* SNOWBALL DODGE */
+#gameContainer {
+  position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+  width: 360px; height: 230px;
+  background: linear-gradient(180deg, rgba(10,28,52,.96), rgba(0,0,0,.88));
+  border: 1px solid rgba(255,255,255,.25); border-radius: 15px;
+  box-shadow: 0 0 18px rgba(100,200,255,.25);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; z-index: 500; overflow: hidden;
+}
+#gameTitle {
+  position: absolute; top: 8px; font-size: .9em; color: white;
+  pointer-events: none; z-index: 3;
+}
+#gameHelp {
+  position: absolute; top: 29px; left: 0; width: 100%;
+  font-size: .67em; color: #d9f2ff; pointer-events: none; z-index: 3;
+}
+#gameCanvas {
+  position: absolute; inset: 48px 0 32px; width: 100%;
+  height: calc(100% - 80px); display: block; pointer-events: none;
+}
+#movingSquare {
+  width: 34px; height: 34px; position: absolute; bottom: 36px;
+  left: 50%; transform: translateX(-50%); display: flex;
+  align-items: center; justify-content: center; font-size: 29px;
+  line-height: 1; user-select: none; z-index: 2; pointer-events: none;
+  filter: drop-shadow(0 0 5px rgba(255,255,255,.45));
+}
+#scoreDisplay {
+  position: absolute; bottom: 9px; left: 8px; font-size: .85em;
+  color: white; pointer-events: none; z-index: 3;
+}
+.game-button {
+  position: absolute; right: 8px; bottom: 5px; padding: 5px 8px;
+  border: 1px solid rgba(255,255,255,.35); border-radius: 6px;
+  background: rgba(0,120,190,.9); color: white; font-size: .72em;
+  cursor: pointer; z-index: 4;
+}
+#gameStart {
+  right: auto; left: 50%; bottom: 45%;
+  transform: translate(-50%,50%); padding: 9px 18px; font-size: .9em;
+}
+#gameStart:disabled { display: none; }
+#featuredImageWrap {
+  position: fixed; bottom: 25px; right: 25px; width: 160px;
+  z-index: 500; display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+}
+#featuredImageLabel {
+  color: white; font-size: .95em; font-weight: bold; line-height: 1.4;
+  -webkit-text-stroke: .5px black;
+  text-shadow: 1px 1px 0 black, -1px -1px 0 black;
+}
+#featuredImage {
+  display: block; width: 160px; height: 160px; object-fit: cover;
+  border-radius: 8px; background: #222; box-shadow: 0 0 15px rgba(0,0,0,.5);
+}
+#effectsLayer {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 100;
+}
+#bottomText {
+  position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
+  max-width: 90%; color: white; font-size: .95em; text-align: center;
+  text-shadow: 1px 1px 2px black, -1px -1px 2px black; z-index: 501;
+}
+@media (max-width: 900px) {
+  .portal-container { gap: 18px; }
+  .portal { width: 135px; height: 135px; }
+  #gameContainer { width: 300px; height: 210px; }
+  #featuredImageWrap { width: 110px; right: 10px; bottom: 12px; }
+  #featuredImage { width: 110px; height: 110px; }
+}
+@media (max-width: 650px) {
+  body { padding-top: 65px; padding-bottom: 20px; }
+  h1 { font-size: 1.65em; margin-top: 20px; }
+  .theme-toggle, .effects-toggle, .reset-toggle { font-size: .7em; padding: 8px 10px; }
+  .theme-toggle { top: 10px; right: 8px; }
+  .effects-toggle { top: 10px; left: 8px; }
+  .reset-toggle { top: 48px; right: 8px; }
+  #topLeftImage { top: 48px; left: 8px; width: 55px; height: 55px; }
+  .portal-container { gap: 14px; margin: 15px 0 25px; }
+  .portal { width: 110px; height: 110px; font-size: .95em; }
+  .gift-section { padding: 8px; }
+  .gift-section h2 { font-size: 1.5em; }
+  .gift-grid, #need .gift-grid, #want .gift-grid, #wear .gift-grid,
+  #read .gift-grid, #extra .gift-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    grid-template-areas: none; gap: 12px;
+  }
+  #need .gift-item, #want .gift-item, #wear .gift-item,
+  #read .gift-item, #extra .gift-item { grid-area: auto; }
+  /* Keep Wear at two columns (two cards per row) on small screens too. */
+  #wear .gift-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-areas: "a b" "c d" "e f";
+  }
+  #wear .gift-wear-a { grid-area: a; }
+  #wear .gift-wear-b { grid-area: b; }
+  #wear .gift-wear-c { grid-area: c; }
+  #wear .gift-wear-d { grid-area: d; }
+  #wear .gift-wear-e { grid-area: e; }
+  #wear .gift-wear-f { grid-area: f; }
+  .gift-item { grid-area: auto; padding: 12px 7px; font-size: .85em; }
+  #gameContainer { width: min(58vw,270px); height: 175px; bottom: 12px; }
+  #movingSquare { width: 28px; height: 28px; font-size: 25px; }
+  #featuredImageWrap { width: 80px; right: 8px; bottom: 12px; gap: 4px; }
+  #featuredImage { width: 80px; height: 80px; }
+  #featuredImageLabel { font-size: .7em; }
+  #bottomText { display: none; }
+}
+@media (max-width: 400px) {
+  .portal { width: 95px; height: 95px; }
+  .gift-item { font-size: .78em; }
+  #gameContainer { width: 53vw; }
+  #featuredImageWrap { width: 65px; }
+  #featuredImage { width: 65px; height: 65px; }
+  #gameTitle { font-size: .75em; }
+  #gameHelp { font-size: .56em; }
+  #scoreDisplay { font-size: .62em; }
+  .game-button { font-size: .62em; padding: 4px 5px; }
+}
+</style>
+</head>
+<body class="geometric">
+<div class="fade-screen" id="fade"></div>
+<h1>🕎 Holiday Portals 🎄</h1>
+<p id="topSubtitle">Find some gift ideas in each portal!</p>
+<button class="effects-toggle" id="effectsBtn" onclick="toggleEffects()">Effects OFF</button>
+<button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">Switch to Festive 🎄</button>
+<button class="reset-toggle" id="resetBtn" onclick="resetHome()">Reset ↻</button>
+<img id="topLeftImage" src="https://tinyurl.com/imgte1e2" alt="Top left image">
+<canvas id="effectsLayer"></canvas>
+
+<div class="portal-container" id="portalContainer">
+  <div class="portal" onclick="openPortal('need')">Need</div>
+  <div class="portal" onclick="openPortal('want')">Want</div>
+  <div class="portal" onclick="openPortal('wear')">Wear</div>
+  <div class="portal" onclick="openPortal('read')">Read</div>
+  <div class="portal" onclick="openPortal('extra')">Extra</div>
+</div>
+
+<!-- NEED -->
+<div id="need" class="gift-section">
+  <h2>Gifts I Need</h2>
+  <p class="subtitle"></p>
+  <div class="gift-grid">
+    <div class="gift-item"><strong>Under Bed Storage</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/UnderBed6">View Gift</a></div></div>
+    <div class="gift-item"><strong>Football Goal</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/futgoal13">View Gift</a></div></div>
+    <div class="gift-item"><strong>Football (5 Winter)</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/WCBall11-2">View Gift</a></div></div>
+    <div class="gift-item"><strong>Book Holder</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/BookHold29">View Gift</a></div></div>
+    <div class="gift-item"><strong>Portable Charger</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/portcharge9">View Gift</a></div></div>
+    <div class="gift-item"><strong>Schilke Trumpet Mouthpiece</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/SchTruMouPie2">View Gift</a></div></div>
+    <div class="gift-item"><strong>Al Cass Valve Oil</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/AlCasValOil37">View Gift</a></div></div>
+    <div class="gift-item"><strong>Bedside Bookshelf</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/NarCase30">View Gift</a></div></div>
+  </div>
+  <button class="back-btn" onclick="goBack()">← Back Home</button>
+</div>
+
+<!-- WANT -->
+<div id="want" class="gift-section">
+  <h2>Gifts I Want</h2>
+  <p class="subtitle"></p>
+  <div class="gift-grid">
+    <div class="gift-item"><strong>Sony XM4C</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/SonyXM4C">View Gift</a></div></div>
+    <div class="gift-item"><strong>Q3 HeadStrap</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/BOBOQ3">View Gift</a></div></div>
+    <div class="gift-item"><strong>Dreo Tower Fan</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/TowerFan5">View Gift</a></div></div>
+    <div class="gift-item"><strong>Nightstand</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/Nightstand7">View Gift</a></div></div>
+    <div class="gift-item"><strong>Steam Deck (512 GB)⭐</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/SteamDeck25">View Gift</a></div></div>
+    <div class="gift-item"><strong>Q3 Controller Grips</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/contgrip8">View Gift</a></div></div>
+    <div class="gift-item"><strong>Keyboard</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/keyboar20">View Gift</a></div></div>
+    <div class="gift-item"><strong>OR Lego Set</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/ORLego23">View Gift</a></div></div>
+    <div class="gift-item"><strong>French Horn Stand</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/FHorn28">View Gift</a></div></div>
+    <div class="gift-item"><strong>French Horn Case</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/FHornCase40">View Gift</a></div></div>
+  </div>
+  <button class="back-btn" onclick="goBack()">← Back Home</button>
+</div>
+
+<!-- WEAR -->
+<div id="wear" class="gift-section">
+  <h2>Gifts to Wear</h2>
+  <p class="subtitle"></p>
+  <div class="gift-grid">
+    <div class="gift-item">
+      <strong>SW PJ Pants</strong>
+      <div class="gift-links">
+        <a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/SWPJ15">Dark Side - XS</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/DMPJ14">Maul - SM</a>
+      </div>
+    </div>
+    <div class="gift-item">
+      <strong>Spider Shirt (PJs)</strong>
+      <div class="gift-links">
+        <a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/SpiderPJShirt16">AW - MD</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/SpiderManShirt17">BND - SM</a>
+      </div>
+    </div>
+    <div class="gift-item">
+      <strong>PATD! PJ Pants</strong>
+      <div class="gift-links">
+        <a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/fever18">Fever - SM</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/fever18"></a>
+      </div>
+    </div>
+    <div class="gift-item">
+      <strong>OR Shirt</strong>
+      <div class="gift-links">
+        <a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/ORShirt21">View Gift</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/ORShirt21"></a>
+      </div>
+    </div>
+    <div class="gift-item">
+      <strong>Green Flannel Shirt</strong>
+      <div class="gift-links">
+        <a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/ButDowFlaShi41-S">View Gift</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/ButDowFlaShi41-S"></a>
+      </div>
+    </div>
+    <div class="gift-item">
+      <strong>Star Wars Socks</strong>
+      <div class="gift-links">
+        <a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/SWDSSocks24">View Gift</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/SWDSSocks24"></a>
+      </div>
+    </div>
+  </div>
+  <button class="back-btn" onclick="goBack()">← Back Home</button>
+</div>
+
+<!-- READ -->
+<div id="read" class="gift-section">
+  <h2>Things to Read</h2>
+  <p class="subtitle"></p>
+  <div class="gift-grid">
+    <div class="gift-item"><strong>The Skyrim Library (Game)</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/Skyrim19">View Gift</a></div></div>
+    <div class="gift-item"><strong>Diary of a Wimpy Kid (Graphic Novel)</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/WimpKid31">View Gift</a></div></div>
+    <div class="gift-item"><strong>Non-Fiction (History)</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/NatGeoUltVisHisWor35">View Gift</a></div></div>
+    <div class="gift-item"><strong>Hidden Pictures (Supernatural)</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/HidPic36">View Gift</a></div></div>
+    <div class="gift-item"><strong>The Outsider (Mystery)</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/Mystery32">View Gift</a></div></div>
+    <div class="gift-item"><strong>Red Rising (Sci-Fi)</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/Rerise33">View Gift</a></div></div>
+    <div class="gift-item"><strong>Dark Matter (Thriller)</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/Darmat34">View Gift</a></div></div>
+    <div class="gift-item"><strong>Candide (Classic)</strong><div class="gift-links"><a target="_blank" rel="noopener noreferrer" href="https://tinyurl.com/VolCanDov1">View Gift</a></div></div>
+  </div>
+  <button class="back-btn" onclick="goBack()">← Back Home</button>
+</div>
+
+<!-- EXTRA -->
+<div id="extra" class="gift-section">
+  <h2>Stocking Stuffers and Smaller Gifts</h2>
+  <p class="subtitle"></p>
+  <div class="gift-grid">
+    <div class="gift-item"><strong>Tea Advent Calendar A</strong><div class="gift-links"><a target=_blank href="https://tinyurl.com/TeaAdventA12">View Gift</a></div></div>
+    <div class="gift-item"><strong>Tea Advent Calendar B</strong><div class="gift-links"><a target=_blank href="https://tinyurl.com/Stash27">View Gift</a></div></div>
+    <div class="gift-item"><strong>Steam Gift Card</strong><div class="gift-links"><a target=_blank href="#">View Gift</a></div></div>
+    <div class="gift-item"><strong>Popsocket</strong><div class="gift-links"><a target=_blank href="https://tinyurl.com/OrangePop26">View Gift</a></div></div>
+    <div class="gift-item"><strong>Shower Steamers</strong><div class="gift-links"><a target=_blank href="https://tinyurl.com/ShoSte38">View Gift</a></div></div>
+    <div class="gift-item"><strong>Shower Steamer Tray</strong><div class="gift-links"><a target=_blank href="https://tinyurl.com/ShoSteTra39">View Gift</a></div></div>
+    <div class="gift-item"><strong>...</strong><div class="gift-links"><a target=_blank href="#">View Gift</a></div></div>
+    <div class="gift-item"><strong>...</strong><div class="gift-links"><a target=_blank href="#">View Gift</a></div></div>
+  </div>
+  <button class="back-btn" onclick="goBack()">← Back Home</button>
+</div>
+
+<div id="gameContainer" aria-label="Snowball Dodge mini-game">
+  <div id="gameTitle">❄️ Snowball Dodge</div>
+  <div id="gameHelp">Use ← → or A/D to dodge!</div>
+  <canvas id="gameCanvas" aria-label="Falling snowballs"></canvas>
+  <div id="movingSquare" aria-label="Your snowman">☃️</div>
+  <div id="scoreDisplay">Score: 0 · Best: 0</div>
+  <button id="gameStart" class="game-button" type="button">Start Game ▶</button>
+  <button id="gameRestart" class="game-button" type="button">Restart ↻</button>
+</div>
+
+<div id="featuredImageWrap">
+  <div id="featuredImageLabel"></div>
+  <img id="featuredImage" src="https://tinyurl.com/imgte1e" alt="Featured image">
+</div>
+<div id="bottomText">Happy Holidays! 🎁</div>
+
+<script>
+const portalContainer = document.getElementById("portalContainer");
+const topSubtitle = document.getElementById("topSubtitle");
+const giftSections = document.querySelectorAll(".gift-section");
+
+function openPortal(portalId) {
+  giftSections.forEach(section => section.style.display = "none");
+  portalContainer.style.display = "none";
+  topSubtitle.style.display = "none";
+  const section = document.getElementById(portalId);
+  if (section) section.style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function goBack() {
+  giftSections.forEach(section => section.style.display = "none");
+  portalContainer.style.display = "flex";
+  topSubtitle.style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* Each portal gets its own a-h classes and independent CSS layout. */
+function assignGiftPositions() {
+  const letters = ["a","b","c","d","e","f","g","h","i","j"];
+  giftSections.forEach(section => {
+    const portalName = section.id;
+    const items = section.querySelectorAll(":scope > .gift-grid > .gift-item");
+    items.forEach((item, index) => {
+      letters.forEach(letter => item.classList.remove(`gift-${portalName}-${letter}`));
+      if (letters[index]) item.classList.add(`gift-${portalName}-${letters[index]}`);
+    });
+  });
+}
+assignGiftPositions();
+
+/* THEME SWITCHING */
+let effectsOn = false;
+let effectsFrame = null;
+let pulseValue = 0;
+let pulseDirection = 1;
+let snowParticles = [];
+let sparkles = [];
+
+const effectsLayer = document.getElementById("effectsLayer");
+const ctx = effectsLayer.getContext("2d");
+
+function stopEffects() {
+  if (effectsFrame !== null) {
+    cancelAnimationFrame(effectsFrame);
+    effectsFrame = null;
+  }
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+}
+
+function turnEffectsOff() {
+  effectsOn = false;
+  document.getElementById("effectsBtn").textContent = "Effects OFF";
+  snowParticles = [];
+  sparkles = [];
+  stopEffects();
+}
+
+function toggleTheme() {
+  const fade = document.getElementById("fade");
+  const themeBtn = document.getElementById("themeBtn");
+  const fadeElements = [
+    themeBtn,
+    document.getElementById("effectsBtn"),
+    document.getElementById("resetBtn"),
+    document.getElementById("gameContainer"),
+    document.getElementById("featuredImageWrap"),
+    document.getElementById("topLeftImage"),
+    document.getElementById("bottomText"),
+    portalContainer,
+    topSubtitle
+  ];
+
+  fade.classList.add("fade-active");
+  fadeElements.forEach(element => {
+    if (element) element.style.opacity = "0";
+  });
+
+  setTimeout(() => {
+    document.body.classList.toggle("geometric");
+    document.body.classList.toggle("festive");
+    const isGeometric = document.body.classList.contains("geometric");
+    themeBtn.textContent = isGeometric
+      ? "Switch to Festive 🎄"
+      : "Switch to Geometric 🔷";
+    turnEffectsOff();
+    pulseValue = 0;
+    pulseDirection = 1;
+  }, 300);
+
+  setTimeout(() => {
+    fade.classList.remove("fade-active");
+    fadeElements.forEach(element => {
+      if (element) element.style.opacity = "1";
+    });
+  }, 650);
+}
+
+/* EFFECTS: animation only runs while effects are enabled */
+function toggleEffects() {
+  if (effectsOn) {
+    turnEffectsOff();
+    return;
+  }
+  effectsOn = true;
+  document.getElementById("effectsBtn").textContent = "Effects ON";
+  snowParticles = [];
+  sparkles = [];
+  if (effectsFrame === null) effectsFrame = requestAnimationFrame(drawEffects);
+}
+
+function resizeEffectsCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  effectsLayer.width = Math.round(window.innerWidth * dpr);
+  effectsLayer.height = Math.round(window.innerHeight * dpr);
+  effectsLayer.style.width = window.innerWidth + "px";
+  effectsLayer.style.height = window.innerHeight + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!effectsOn) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+}
+
+window.addEventListener("resize", resizeEffectsCanvas);
+resizeEffectsCanvas();
+
+function createSnowParticles() {
+  snowParticles = [];
+  for (let i = 0; i < 45; i++) {
+    snowParticles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      radius: Math.random() * 2 + 1,
+      speed: Math.random() * 0.45 + 0.2,
+      sway: Math.random() * 0.6 + 0.1,
+      wind: Math.random() * 1000
+    });
+  }
+}
+
+function createSparkles() {
+  sparkles = [];
+  for (let i = 0; i < 25; i++) {
+    sparkles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      size: Math.random() * 2 + 1,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+function drawEffects() {
+  if (!effectsOn) {
+    stopEffects();
+    return;
+  }
+
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  ctx.clearRect(0, 0, width, height);
+
+  if (document.body.classList.contains("festive")) {
+    if (snowParticles.length === 0) createSnowParticles();
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+
+    snowParticles.forEach(particle => {
+      particle.y += particle.speed;
+      particle.x += Math.sin(particle.y * 0.018 + particle.wind) * particle.sway * 0.6;
+      if (particle.y > height + 5) {
+        particle.y = -5;
+        particle.x = Math.random() * width;
+      }
+      if (particle.x < -5) particle.x = width + 5;
+      if (particle.x > width + 5) particle.x = -5;
+      ctx.beginPath();
+      ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    if (sparkles.length === 0) createSparkles();
+    sparkles.forEach(sparkle => {
+      sparkle.phase += 0.025;
+      const alpha = 0.2 + (Math.sin(sparkle.phase) + 1) * 0.25;
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.fillRect(sparkle.x, sparkle.y, sparkle.size, sparkle.size);
+    });
+  }
+
+  if (document.body.classList.contains("geometric")) {
+    pulseValue += pulseDirection * 0.00025;
+    if (pulseValue >= 0.18 || pulseValue <= 0) pulseDirection *= -1;
+    const radius = Math.max(width, height);
+    const gradient = ctx.createRadialGradient(
+      width / 2, height / 2, 0, width / 2, height / 2, radius
+    );
+    gradient.addColorStop(0, `rgba(0,191,255,${pulseValue})`);
+    gradient.addColorStop(1, "rgba(0,191,255,0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  effectsFrame = requestAnimationFrame(drawEffects);
+}
+
+/* SNOWBALL DODGE */
+const GAME_START_SPEED = 85;
+const SPEED_INCREASE = 0.020;
+const SPAWN_INTERVAL = 750;
+const gameContainer = document.getElementById("gameContainer");
+const gameCanvas = document.getElementById("gameCanvas");
+const gameCtx = gameCanvas.getContext("2d");
+const player = document.getElementById("movingSquare");
+const scoreDisplay = document.getElementById("scoreDisplay");
+const startButton = document.getElementById("gameStart");
+const restartButton = document.getElementById("gameRestart");
+
+let score = 0;
+let bestScore = 0;
+let playerX = 0.5;
+let snowballs = [];
+let gameRunning = false;
+let gameOver = false;
+let gameFrame = null;
+let lastFrame = 0;
+let spawnTimer = 0;
+let gameElapsed = 0;
+let gameWidth = 0;
+let gameHeight = 0;
+const keysDown = new Set();
+
+function resizeGameCanvas() {
+  const rect = gameCanvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  gameCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+  gameCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+  gameCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gameWidth = rect.width;
+  gameHeight = rect.height;
+  drawGame();
+}
+
+function updateScore() {
+  scoreDisplay.textContent = gameOver
+    ? `Game over! Score: ${score} · Best: ${bestScore}`
+    : `Score: ${score} · Best: ${bestScore}`;
+}
+
+function setPlayerPosition() {
+  const available = Math.max(0, gameContainer.clientWidth - player.offsetWidth);
+  player.style.left = (playerX * available) + "px";
+  player.style.transform = "none";
+}
+
+function spawnSnowball() {
+  const radius = 7 + Math.random() * 6;
+  snowballs.push({
+    x: radius + Math.random() * Math.max(1, gameWidth - radius * 2),
+    y: -radius - 2,
+    radius,
+    speed: GAME_START_SPEED + score * 2.1 + Math.random() * 30,
+    drift: (Math.random() - 0.5) * 34,
+    emoji: Math.random() < 0.22
+  });
+}
+
+function drawGame() {
+  if (!gameCtx || !gameWidth || !gameHeight) return;
+  gameCtx.clearRect(0, 0, gameWidth, gameHeight);
+  gameCtx.strokeStyle = "rgba(190,230,255,.10)";
+  gameCtx.lineWidth = 1;
+
+  for (let x = 20; x < gameWidth; x += 40) {
+    gameCtx.beginPath();
+    gameCtx.moveTo(x, 0);
+    gameCtx.lineTo(x, gameHeight);
+    gameCtx.stroke();
+  }
+
+  snowballs.forEach(ball => {
+    if (ball.emoji) {
+      gameCtx.font = `${ball.radius * 2.1}px Arial`;
+      gameCtx.textAlign = "center";
+      gameCtx.textBaseline = "middle";
+      gameCtx.fillText("❄️", ball.x, ball.y);
+    } else {
+      gameCtx.beginPath();
+      gameCtx.fillStyle = "rgba(235,249,255,.96)";
+      gameCtx.shadowColor = "rgba(120,200,255,.65)";
+      gameCtx.shadowBlur = 7;
+      gameCtx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+      gameCtx.fill();
+      gameCtx.shadowBlur = 0;
+      gameCtx.beginPath();
+      gameCtx.fillStyle = "rgba(160,215,255,.75)";
+      gameCtx.arc(
+        ball.x - ball.radius * .25,
+        ball.y - ball.radius * .25,
+        ball.radius * .25, 0, Math.PI * 2
+      );
+      gameCtx.fill();
+    }
+  });
+
+  if (gameOver) {
+    gameCtx.fillStyle = "rgba(0,10,25,.58)";
+    gameCtx.fillRect(0, 0, gameWidth, gameHeight);
+    gameCtx.fillStyle = "white";
+    gameCtx.textAlign = "center";
+    gameCtx.textBaseline = "middle";
+    gameCtx.font = "bold 18px Arial";
+    gameCtx.fillText("Brrr! You got hit!", gameWidth / 2, gameHeight / 2 - 10);
+    gameCtx.font = "12px Arial";
+    gameCtx.fillText("Press Restart to try again", gameWidth / 2, gameHeight / 2 + 14);
+  }
+}
+
+function startGame() {
+  if (gameRunning) return;
+  if (gameOver) resetGame();
+  gameRunning = true;
+  lastFrame = 0;
+  startButton.disabled = true;
+  startButton.textContent = "Playing...";
+  if (gameFrame === null) gameFrame = requestAnimationFrame(gameLoop);
+}
+
+function endGame() {
+  gameOver = true;
+  gameRunning = false;
+  bestScore = Math.max(bestScore, score);
+  startButton.disabled = false;
+  startButton.textContent = "Play Again ▶";
+  updateScore();
+  drawGame();
+  gameFrame = null;
+}
+
+function resetGame() {
+  if (gameFrame !== null) {
+    cancelAnimationFrame(gameFrame);
+    gameFrame = null;
+  }
+  score = 0;
+  playerX = 0.5;
+  snowballs = [];
+  gameOver = false;
+  gameRunning = false;
+  lastFrame = 0;
+  spawnTimer = 0;
+  gameElapsed = 0;
+  keysDown.clear();
+  startButton.disabled = false;
+  startButton.textContent = "Start Game ▶";
+  setPlayerPosition();
+  updateScore();
+  drawGame();
+}
+
+function gameLoop(timestamp) {
+  if (!gameRunning || gameOver) {
+    gameFrame = null;
+    return;
+  }
+
+  const dt = lastFrame ? Math.min((timestamp - lastFrame) / 1000, 0.05) : 0;
+  lastFrame = timestamp;
+  gameElapsed += dt;
+  spawnTimer += dt * 1000;
+  const moveSpeed = 0.72 * dt;
+
+  if (keysDown.has("ArrowLeft") || keysDown.has("a") || keysDown.has("A")) playerX -= moveSpeed;
+  if (keysDown.has("ArrowRight") || keysDown.has("d") || keysDown.has("D")) playerX += moveSpeed;
+  playerX = Math.max(0, Math.min(1, playerX));
+  setPlayerPosition();
+
+  const currentSpawnInterval = Math.max(290, SPAWN_INTERVAL - score * 7);
+  if (spawnTimer >= currentSpawnInterval) {
+    spawnTimer = 0;
+    spawnSnowball();
+  }
+
+  const playerRect = player.getBoundingClientRect();
+  const canvasRect = gameCanvas.getBoundingClientRect();
+  const playerCenterX = playerRect.left + playerRect.width / 2 - canvasRect.left;
+  const playerCenterY = playerRect.top + playerRect.height / 2 - canvasRect.top;
+  const playerRadius = Math.min(playerRect.width, playerRect.height) * 0.34;
+  let hit = false;
+
+  snowballs = snowballs.filter(ball => {
+    ball.y += ball.speed * (1 + gameElapsed * SPEED_INCREASE) * dt;
+    ball.x += ball.drift * dt;
+    if (ball.x < ball.radius) ball.x = ball.radius;
+    if (ball.x > gameWidth - ball.radius) ball.x = gameWidth - ball.radius;
+
+    const dx = ball.x - playerCenterX;
+    const dy = ball.y - playerCenterY;
+    if (Math.hypot(dx, dy) < ball.radius + playerRadius) {
+      hit = true;
+      return false;
+    }
+    if (ball.y - ball.radius > gameHeight) {
+      score++;
+      updateScore();
+      return false;
+    }
+    return true;
+  });
+
+  if (hit) {
+    endGame();
+    return;
+  }
+
+  drawGame();
+  gameFrame = requestAnimationFrame(gameLoop);
+}
+
+startButton.addEventListener("click", startGame);
+restartButton.addEventListener("click", event => {
+  event.stopPropagation();
+  resetGame();
+});
+
+window.addEventListener("keydown", event => {
+  if (!gameRunning) return;
+  if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
+  keysDown.add(event.key);
+});
+window.addEventListener("keyup", event => keysDown.delete(event.key));
+window.addEventListener("blur", () => keysDown.clear());
+
+function movePlayerToPointer(event) {
+  if (!gameRunning || gameOver) return;
+  const rect = gameContainer.getBoundingClientRect();
+  const usableWidth = Math.max(1, rect.width - player.offsetWidth);
+  playerX = Math.max(0, Math.min(
+    1, (event.clientX - rect.left - player.offsetWidth / 2) / usableWidth
+  ));
+  setPlayerPosition();
+}
+
+gameContainer.addEventListener("pointerdown", event => {
+  if (event.target === restartButton || event.target === startButton) return;
+  movePlayerToPointer(event);
+});
+gameContainer.addEventListener("pointermove", event => {
+  if (event.buttons || event.pointerType === "touch") movePlayerToPointer(event);
+});
+
+function resetHome() {
+  giftSections.forEach(section => section.style.display = "none");
+  portalContainer.style.display = "flex";
+  topSubtitle.style.display = "block";
+  document.body.classList.remove("festive");
+  document.body.classList.add("geometric");
+  document.getElementById("themeBtn").textContent = "Switch to Festive 🎄";
+  turnEffectsOff();
+  pulseValue = 0;
+  pulseDirection = 1;
+  resetGame();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+resizeGameCanvas();
+setPlayerPosition();
+updateScore();
+drawGame();
+</script>
+</body>
+</html>
